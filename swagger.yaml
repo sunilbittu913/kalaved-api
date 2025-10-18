@@ -1,0 +1,969 @@
+openapi: 3.0.3
+info:
+  title: Kalaved API
+  description: A comprehensive GraphQL API for connecting talent with industry professionals
+  version: 1.0.0
+  contact:
+    name: Kalaved API Support
+servers:
+  - url: http://localhost:4000
+    description: Development server
+  - url: https://api.kalaved.com
+    description: Production server
+
+security:
+  - bearerAuth: []
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: JWT token obtained from login/register endpoints
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+          format: email
+        firstName:
+          type: string
+        lastName:
+          type: string
+        userType:
+          type: string
+          enum: [talent, industry]
+        profile:
+          $ref: '#/components/schemas/UserProfile'
+        isVerified:
+          type: boolean
+        isActive:
+          type: boolean
+        lastLogin:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    UserProfile:
+      type: object
+      properties:
+        bio:
+          type: string
+        location:
+          type: string
+        website:
+          type: string
+        avatar:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        expertise:
+          type: array
+          items:
+            type: string
+        experience:
+          type: array
+          items:
+            $ref: '#/components/schemas/Experience'
+        education:
+          type: array
+          items:
+            $ref: '#/components/schemas/Education'
+
+    Experience:
+      type: object
+      properties:
+        title:
+          type: string
+        company:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        description:
+          type: string
+
+    Education:
+      type: object
+      properties:
+        institution:
+          type: string
+        degree:
+          type: string
+        field:
+          type: string
+        graduationYear:
+          type: integer
+
+    AuthPayload:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+
+    Portfolio:
+      type: object
+      properties:
+        id:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [design, development, marketing, writing, photography, music, art, other]
+        tags:
+          type: array
+          items:
+            type: string
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaItem'
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/Link'
+        isPublic:
+          type: boolean
+        isFeatured:
+          type: boolean
+        viewCount:
+          type: integer
+        likeCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    MediaItem:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [image, video, audio, document]
+        url:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+
+    Link:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+
+    Opportunity:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        company:
+          $ref: '#/components/schemas/Company'
+        postedBy:
+          $ref: '#/components/schemas/User'
+        type:
+          type: string
+          enum: [job, project, internship, freelance]
+        category:
+          type: string
+          enum: [design, development, marketing, writing, photography, music, art, other]
+        skills:
+          type: array
+          items:
+            type: string
+        requirements:
+          $ref: '#/components/schemas/Requirements'
+        compensation:
+          $ref: '#/components/schemas/Compensation'
+        location:
+          $ref: '#/components/schemas/Location'
+        duration:
+          type: string
+        applicationDeadline:
+          type: string
+          format: date
+        startDate:
+          type: string
+          format: date
+        status:
+          type: string
+          enum: [open, closed, filled, cancelled]
+        applicationCount:
+          type: integer
+        viewCount:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Company:
+      type: object
+      properties:
+        name:
+          type: string
+        logo:
+          type: string
+        website:
+          type: string
+        location:
+          type: string
+
+    Requirements:
+      type: object
+      properties:
+        experience:
+          type: string
+          enum: [entry, mid, senior, expert]
+        education:
+          type: string
+        certifications:
+          type: array
+          items:
+            type: string
+
+    Compensation:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [salary, hourly, project, negotiable]
+        amount:
+          type: number
+        currency:
+          type: string
+        range:
+          $ref: '#/components/schemas/CompensationRange'
+
+    CompensationRange:
+      type: object
+      properties:
+        min:
+          type: number
+        max:
+          type: number
+
+    Location:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [remote, onsite, hybrid]
+        city:
+          type: string
+        state:
+          type: string
+        country:
+          type: string
+        timezone:
+          type: string
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: string
+        opportunity:
+          $ref: '#/components/schemas/Opportunity'
+        applicant:
+          $ref: '#/components/schemas/User'
+        status:
+          type: string
+          enum: [pending, reviewed, shortlisted, interviewed, accepted, rejected, withdrawn]
+        coverLetter:
+          type: string
+        proposedRate:
+          $ref: '#/components/schemas/ProposedRate'
+        availability:
+          $ref: '#/components/schemas/Availability'
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/Attachment'
+        notes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationNote'
+        interviewScheduled:
+          $ref: '#/components/schemas/Interview'
+        feedback:
+          $ref: '#/components/schemas/Feedback'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    ProposedRate:
+      type: object
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+        type:
+          type: string
+          enum: [hourly, project, negotiable]
+
+    Availability:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        isFlexible:
+          type: boolean
+
+    Attachment:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [resume, portfolio, certificate, other]
+        url:
+          type: string
+        title:
+          type: string
+
+    ApplicationNote:
+      type: object
+      properties:
+        content:
+          type: string
+        createdBy:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+
+    Interview:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date-time
+        type:
+          type: string
+          enum: [phone, video, onsite]
+        notes:
+          type: string
+
+    Feedback:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+        givenBy:
+          $ref: '#/components/schemas/User'
+        givenAt:
+          type: string
+          format: date-time
+
+    Network:
+      type: object
+      properties:
+        id:
+          type: string
+        requester:
+          $ref: '#/components/schemas/User'
+        recipient:
+          $ref: '#/components/schemas/User'
+        status:
+          type: string
+          enum: [pending, accepted, declined, blocked]
+        message:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    Spotlight:
+      type: object
+      properties:
+        id:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        portfolio:
+          $ref: '#/components/schemas/Portfolio'
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [design, development, marketing, writing, photography, music, art, other]
+        tags:
+          type: array
+          items:
+            type: string
+        featuredImage:
+          $ref: '#/components/schemas/FeaturedImage'
+        isActive:
+          type: boolean
+        startDate:
+          type: string
+          format: date-time
+        endDate:
+          type: string
+          format: date
+        viewCount:
+          type: integer
+        likeCount:
+          type: integer
+        createdBy:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    FeaturedImage:
+      type: object
+      properties:
+        url:
+          type: string
+        alt:
+          type: string
+
+    # Input schemas
+    RegisterInput:
+      type: object
+      required:
+        - email
+        - password
+        - firstName
+        - lastName
+        - userType
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        firstName:
+          type: string
+        lastName:
+          type: string
+        userType:
+          type: string
+          enum: [talent, industry]
+
+    LoginInput:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    UpdateProfileInput:
+      type: object
+      properties:
+        firstName:
+          type: string
+        lastName:
+          type: string
+        bio:
+          type: string
+        location:
+          type: string
+        website:
+          type: string
+        avatar:
+          type: string
+        skills:
+          type: array
+          items:
+            type: string
+        expertise:
+          type: array
+          items:
+            type: string
+        experience:
+          type: array
+          items:
+            $ref: '#/components/schemas/ExperienceInput'
+        education:
+          type: array
+          items:
+            $ref: '#/components/schemas/EducationInput'
+
+    ExperienceInput:
+      type: object
+      properties:
+        title:
+          type: string
+        company:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        description:
+          type: string
+
+    EducationInput:
+      type: object
+      properties:
+        institution:
+          type: string
+        degree:
+          type: string
+        field:
+          type: string
+        graduationYear:
+          type: integer
+
+    CreatePortfolioInput:
+      type: object
+      required:
+        - title
+        - description
+        - category
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        category:
+          type: string
+          enum: [design, development, marketing, writing, photography, music, art, other]
+        tags:
+          type: array
+          items:
+            type: string
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/MediaItemInput'
+        links:
+          type: array
+          items:
+            $ref: '#/components/schemas/LinkInput'
+        isPublic:
+          type: boolean
+
+    MediaItemInput:
+      type: object
+      required:
+        - type
+        - url
+      properties:
+        type:
+          type: string
+          enum: [image, video, audio, document]
+        url:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        order:
+          type: integer
+
+    LinkInput:
+      type: object
+      properties:
+        title:
+          type: string
+        url:
+          type: string
+
+    CreateOpportunityInput:
+      type: object
+      required:
+        - title
+        - description
+        - company
+        - type
+        - category
+        - location
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        company:
+          $ref: '#/components/schemas/CompanyInput'
+        type:
+          type: string
+          enum: [job, project, internship, freelance]
+        category:
+          type: string
+          enum: [design, development, marketing, writing, photography, music, art, other]
+        skills:
+          type: array
+          items:
+            type: string
+        requirements:
+          $ref: '#/components/schemas/RequirementsInput'
+        compensation:
+          $ref: '#/components/schemas/CompensationInput'
+        location:
+          $ref: '#/components/schemas/LocationInput'
+        duration:
+          type: string
+        applicationDeadline:
+          type: string
+          format: date
+        startDate:
+          type: string
+          format: date
+
+    CompanyInput:
+      type: object
+      required:
+        - name
+      properties:
+        name:
+          type: string
+        logo:
+          type: string
+        website:
+          type: string
+        location:
+          type: string
+
+    RequirementsInput:
+      type: object
+      properties:
+        experience:
+          type: string
+          enum: [entry, mid, senior, expert]
+        education:
+          type: string
+        certifications:
+          type: array
+          items:
+            type: string
+
+    CompensationInput:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [salary, hourly, project, negotiable]
+        amount:
+          type: number
+        currency:
+          type: string
+        range:
+          $ref: '#/components/schemas/CompensationRangeInput'
+
+    CompensationRangeInput:
+      type: object
+      properties:
+        min:
+          type: number
+        max:
+          type: number
+
+    LocationInput:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum: [remote, onsite, hybrid]
+        city:
+          type: string
+        state:
+          type: string
+        country:
+          type: string
+        timezone:
+          type: string
+
+    ApplyInput:
+      type: object
+      required:
+        - coverLetter
+      properties:
+        coverLetter:
+          type: string
+        proposedRate:
+          $ref: '#/components/schemas/ProposedRateInput'
+        availability:
+          $ref: '#/components/schemas/AvailabilityInput'
+        attachments:
+          type: array
+          items:
+            $ref: '#/components/schemas/AttachmentInput'
+
+    ProposedRateInput:
+      type: object
+      required:
+        - type
+      properties:
+        amount:
+          type: number
+        currency:
+          type: string
+        type:
+          type: string
+          enum: [hourly, project, negotiable]
+
+    AvailabilityInput:
+      type: object
+      properties:
+        startDate:
+          type: string
+          format: date
+        isFlexible:
+          type: boolean
+
+    AttachmentInput:
+      type: object
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum: [resume, portfolio, certificate, other]
+        url:
+          type: string
+        title:
+          type: string
+
+paths:
+  /graphql:
+    post:
+      summary: GraphQL API Endpoint
+      description: Main GraphQL endpoint for all API operations. Authentication required for most operations.
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                query:
+                  type: string
+                  description: GraphQL query or mutation
+                variables:
+                  type: object
+                  description: Variables for the GraphQL operation
+                operationName:
+                  type: string
+                  description: Name of the operation to execute
+            examples:
+              register:
+                summary: User Registration
+                value:
+                  query: |
+                    mutation Register($input: RegisterInput!) {
+                      register(input: $input) {
+                        token
+                        user {
+                          id
+                          email
+                          firstName
+                          lastName
+                          userType
+                        }
+                      }
+                    }
+                  variables:
+                    input:
+                      email: "user@example.com"
+                      password: "password123"
+                      firstName: "John"
+                      lastName: "Doe"
+                      userType: "talent"
+              login:
+                summary: User Login
+                value:
+                  query: |
+                    mutation Login($input: LoginInput!) {
+                      login(input: $input) {
+                        token
+                        user {
+                          id
+                          email
+                          firstName
+                          lastName
+                          userType
+                        }
+                      }
+                    }
+                  variables:
+                    input:
+                      email: "user@example.com"
+                      password: "password123"
+              getOpportunities:
+                summary: Get Opportunities (Authenticated)
+                value:
+                  query: |
+                    query GetOpportunities($category: Category, $location: String) {
+                      opportunities(category: $category, location: $location) {
+                        id
+                        title
+                        description
+                        company {
+                          name
+                          location
+                        }
+                        type
+                        category
+                        location {
+                          type
+                          city
+                          country
+                        }
+                        compensation {
+                          type
+                          amount
+                          currency
+                        }
+                        createdAt
+                      }
+                    }
+                  variables:
+                    category: "design"
+                    location: "New York"
+              createPortfolio:
+                summary: Create Portfolio (Authenticated)
+                value:
+                  query: |
+                    mutation CreatePortfolio($input: CreatePortfolioInput!) {
+                      createPortfolio(input: $input) {
+                        id
+                        title
+                        description
+                        category
+                        isPublic
+                        createdAt
+                      }
+                    }
+                  variables:
+                    input:
+                      title: "My Design Portfolio"
+                      description: "Showcase of my design work"
+                      category: "design"
+                      tags: ["UI/UX", "Branding"]
+                      isPublic: true
+      responses:
+        '200':
+          description: Successful GraphQL response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    description: GraphQL response data
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      description: GraphQL errors
+        '401':
+          description: Authentication required
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Authentication required"
+        '403':
+          description: Forbidden - insufficient permissions
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        message:
+                          type: string
+                          example: "Not authorized to perform this action"
+
+tags:
+  - name: Authentication
+    description: User authentication operations (register, login)
+  - name: Users
+    description: User profile and account management
+  - name: Portfolios
+    description: Talent portfolio management and showcase
+  - name: Opportunities
+    description: Job and project posting and discovery
+  - name: Applications
+    description: Application tracking and management
+  - name: Networking
+    description: Professional networking and connections
+  - name: Spotlights
+    description: Featured talent showcases
+
+externalDocs:
+  description: GraphQL Playground
+  url: http://localhost:4000/graphql
